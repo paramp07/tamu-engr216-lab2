@@ -1,4 +1,5 @@
 import os
+import re
 import numpy as np
 from motion_utils import load_data, compute_velocity, compute_acceleration, compute_stats, calculate_g, save_to_csv
 from plotter import plot_position, plot_velocity, plot_acceleration
@@ -19,6 +20,10 @@ def process_file(file_path):
     file_name = os.path.basename(file_path)
     print(f"\nProcessing: {file_name}")
 
+    # Derive a short trial label (e.g. "Trial 1") from the filename when possible
+    m = re.search(r"(\d+)", file_name)
+    trial_label = f"Trial {m.group(1)}" if m else file_name.replace('.csv', '')
+
     # Load data
     x, y, time = load_data(file_path, PX_TO_CM)
 
@@ -38,9 +43,9 @@ def process_file(file_path):
     save_to_csv(output_file, time, x, y, vel_x, vel_y, acc_x, acc_y, g_time)
 
     # Plots
-    plot_position(time, x, y)
-    plot_velocity(t_mid, vel_x, vel_y)
-    plot_acceleration(t_mid_mid, acc_y, avg_acc_y)
+    plot_position(time, x, y, trial=trial_label)
+    plot_velocity(t_mid, vel_x, vel_y, trial=trial_label)
+    plot_acceleration(t_mid_mid, acc_y, avg_acc_y, trial=trial_label)
 
     # Linear fit for velocity vs time
     if len(t_mid) >= 2:
